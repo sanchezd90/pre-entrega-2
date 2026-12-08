@@ -1,27 +1,44 @@
-export default class ServiceManager {
-    constructor(services) {
-        this.services = services;
+class ServiceManager {
+    constructor() {
+        this.services = [
+            {
+              "id": 1,
+              "name": "Diseño de jardines",
+              "description": "Proyecto de diseño paisajístico a medida con selección de plantas, senderos y zonas de descanso.",
+              "duration": "2 semanas",
+              "price": 800,
+              "category": "Paisajismo",
+              "available": true
+            },
+            {
+              "id": 2,
+              "name": "Mantenimiento de jardín",
+              "description": "Corte de césped, poda de arbustos, desmalezado y limpieza general del jardín.",
+              "duration": "1 día",
+              "price": 120,
+              "category": "Mantenimiento",
+              "available": true
+            },
+            {
+              "id": 3,
+              "name": "Instalación de sistema de riego",
+              "description": "Instalación de riego automático por aspersión o goteo con programador y sensores de lluvia.",
+              "duration": "3 días",
+              "price": 450,
+              "category": "Riego",
+              "available": false
+            }
+          ];
     }
 
     getServices(){
         return this.services;
     }
-    getServiceById(id){
-        if(!id){
-            throw new Error("ID no proporcionado");
-        }
-        const service = this.services.find(service => service.id === id);
-        if(!service){
-            throw new Error("Servicio no encontrado");
-        }
-        return service;        
+    getServiceById(id){        
+        return this.services.find(service => service.id === Number(id));                
     }
-    addService(serviceData){
-        if(!serviceData.name || !serviceData.description || !serviceData.duration || !serviceData.price || !serviceData.category){
-            throw new Error("Datos incompletos");
-        }
-        const orderedServices = this.services.sort((a, b) => a.id - b.id);
-        const newId = orderedServices.length > 0 ? orderedServices[orderedServices.length - 1].id + 1 : 1;
+    addService(serviceData){                
+        const newId = Date.now();
         const newService = {
             id: newId,
             ...serviceData
@@ -29,24 +46,24 @@ export default class ServiceManager {
         this.services.push(newService);
         return newService;
     }
-    updateService(id, updatedData){
-        if(!id){
-            throw new Error("ID no proporcionado");
-        }
-        const index = this.services.findIndex(service => service.id === id);
+    updateService(id, updatedData){        
+        const index = this.services.findIndex(service => service.id === Number(id));
         if(index === -1){
-            throw new Error("Servicio no encontrado");
+            return null;
         }
         this.services[index] = {...this.services[index], ...updatedData};            
+        return this.services[index];
     }
-    deleteService(id){
-        if(!id){
-            throw new Error("ID no proporcionado");
-        }   
-        const index = this.services.findIndex(service => service.id === id);
+    deleteService(id){         
+        const index = this.services.findIndex(service => service.id === Number(id));
         if(index === -1){
-            throw new Error("Servicio no encontrado");
+            return false;
         }     
         this.services.splice(index, 1);
+        return true;
     }
 }
+
+const serviceManager = new ServiceManager();
+
+export default serviceManager;
