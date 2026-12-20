@@ -3,8 +3,8 @@ import ServiceManager from "../managers/ServiceManager.js";
 
 const router = Router();
 
-router.get("/", (req, res) => {
-    let services = ServiceManager.getServices();
+router.get("/", async  (req, res) => {
+    let services = await ServiceManager.getServices();
 
     const { category, available } = req.query;
 
@@ -22,10 +22,10 @@ router.get("/", (req, res) => {
     
 });
 
-router.get("/:sid", (req, res) => {
+router.get("/:sid", async (req, res) => {
     const { sid } = req.params;
 
-    const service = ServiceManager.getServiceById(sid);
+    const service = await ServiceManager.getServiceById(sid);
 
     if(!service){
         return res.status(404).json({ error: "Servicio no encontrado" });
@@ -35,7 +35,7 @@ router.get("/:sid", (req, res) => {
     
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
     const { name, description, duration, price, category, available } = req.body;
 
     if (
@@ -53,15 +53,15 @@ router.post("/", (req, res) => {
       return res.status(400).json({ error: "Datos incompletos" });
     }
 
-    const newService = ServiceManager.addService({ name, description, duration, price, category, available });
+    const newService = await ServiceManager.addService({ name, description, duration, price, category, available });
 
     res.status(201).json(newService);
     
 });
 
-router.put("/:sid", (req, res) => {
+router.put("/:sid", async (req, res) => {
     const { sid } = req.params;
-    const updatedService = ServiceManager.updateService(sid, req.body);
+    const updatedService = await ServiceManager.updateService(sid, req.body);
 
     if(!updatedService){
         return res.status(404).json({ error: `No se encontró el servicio con el id ${sid}` });
@@ -71,9 +71,9 @@ router.put("/:sid", (req, res) => {
     
 });
 
-router.delete("/:sid", (req, res) => {
+router.delete("/:sid", async (req, res) => {
     const { sid } = req.params;    
-    const deletedService = ServiceManager.deleteService(sid);
+    const deletedService = await ServiceManager.deleteService(sid);
 
     if(!deletedService){
         return res.status(404).json({ error: `No se encontró el servicio con el id ${sid}` });

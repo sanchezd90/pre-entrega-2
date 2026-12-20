@@ -1,69 +1,73 @@
-class ServiceManager {
-    constructor() {
-        this.services = [
-            {
-              "id": 1,
-              "name": "Diseño de jardines",
-              "description": "Proyecto de diseño paisajístico a medida con selección de plantas, senderos y zonas de descanso.",
-              "duration": "2 semanas",
-              "price": 800,
-              "category": "Paisajismo",
-              "available": true
-            },
-            {
-              "id": 2,
-              "name": "Mantenimiento de jardín",
-              "description": "Corte de césped, poda de arbustos, desmalezado y limpieza general del jardín.",
-              "duration": "1 día",
-              "price": 120,
-              "category": "Mantenimiento",
-              "available": true
-            },
-            {
-              "id": 3,
-              "name": "Instalación de sistema de riego",
-              "description": "Instalación de riego automático por aspersión o goteo con programador y sensores de lluvia.",
-              "duration": "3 días",
-              "price": 450,
-              "category": "Riego",
-              "available": false
-            }
-          ];
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+class ServiceManager {  
+    
+    constructor(filePath) {
+        this.filePath = path.resolve(import.meta.dirname, filePath);
     }
 
-    getServices(){
-        return this.services;
+    async readServicesFile() {
+        try{
+            const services = await fs.readFile(this.filePath, 'utf-8');
+            return JSON.parse(services);
+        }catch(error){
+            if(error.code === 'ENOENT'){
+                await this.writeServicesFile([]);
+                return [];
+            }
+            throw error;
+        }
+      }
+      
+    async writeServicesFile(services) {
+        await fs.writeFile(this.filePath, JSON.stringify(services, null, 2), 'utf-8');
     }
-    getServiceById(id){        
-        return this.services.find(service => service.id === Number(id));                
+      
+
+    async getServices(){
+        return await this.readServicesFile();
     }
-    addService(serviceData){                
-        const newId = Date.now();
+
+    async getServiceById(id){      
+        const services = await this.readServicesFile();
+        return services.find(service => service.id === Number(id) || null);                
+    }
+    
+    async addService(serviceData){         
+        const services = await this.readServicesFile();       
         const newService = {
-            id: newId,
+            id: Date.now(),
             ...serviceData
         }
-        this.services.push(newService);
+        services.push(newService);
+        await this.writeServicesFile(services);
         return newService;
     }
-    updateService(id, updatedData){        
-        const index = this.services.findIndex(service => service.id === Number(id));
+
+    async updateService(id, updatedData){        
+        const services = await this.readServicesFile();  
+        const index = services.findIndex(service => service.id === Number(id));
         if(index === -1){
             return null;
         }
-        this.services[index] = {...this.services[index], ...updatedData};            
-        return this.services[index];
+        services[index] = {...services[index], ...updatedData}; 
+        await this.writeServicesFile(services);           
+        return services[index];
     }
-    deleteService(id){         
-        const index = this.services.findIndex(service => service.id === Number(id));
+
+    async deleteService(id){      
+        const services = await this.readServicesFile();    
+        const index = services.findIndex(service => service.id === Number(id));
         if(index === -1){
             return false;
         }     
-        this.services.splice(index, 1);
+        services.splice(index, 1);
+        await this.writeServicesFile(services);
         return true;
     }
 }
 
-const serviceManager = new ServiceManager();
+const serviceManager = new ServiceManager("../data/services.json");
 
 export default serviceManager;
