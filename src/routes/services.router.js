@@ -4,38 +4,47 @@ import ServiceManager from "../managers/ServiceManager.js";
 const router = Router();
 
 router.get("/", async  (req, res) => {
-    let services = await ServiceManager.getServices();
-
-    const { category, available } = req.query;
-
-    if(category){
-        services = services.filter(service => service.category === category);
+    try {
+        let services = await ServiceManager.getServices();
+    
+        const { category, available } = req.query;
+    
+        if(category){
+            services = services.filter(service => service.category === category);
+        }
+    
+        if (available !== undefined) {
+            services = services.filter(
+              service => service.available === (available === "true")
+            );
+          }
+    
+        res.status(200).json(services);
+    } catch (error) {
+        return res.status(500).json({ error: "Error al obtener los servicios" });
     }
-
-    if (available !== undefined) {
-        services = services.filter(
-          service => service.available === (available === "true")
-        );
-      }
-
-    res.status(200).json(services);
     
 });
 
 router.get("/:sid", async (req, res) => {
-    const { sid } = req.params;
+    try {
+        const { sid } = req.params;
 
-    const service = await ServiceManager.getServiceById(sid);
+        const service = await ServiceManager.getServiceById(sid);
 
     if(!service){
         return res.status(404).json({ error: "Servicio no encontrado" });
-    }
+        }
 
-    res.status(200).json(service);
+        res.status(200).json(service);
+    } catch (error) {
+        return res.status(500).json({ error: "Error al obtener el servicio" });
+    }
     
 });
 
 router.post("/", async (req, res) => {
+    try {
     const { name, description, duration, price, category, available } = req.body;
 
     if (
@@ -55,11 +64,15 @@ router.post("/", async (req, res) => {
 
     const newService = await ServiceManager.addService({ name, description, duration, price, category, available });
 
-    res.status(201).json(newService);
+        res.status(201).json(newService);
+    } catch (error) {
+        return res.status(500).json({ error: "Error al crear el servicio" });
+    }
     
 });
 
 router.put("/:sid", async (req, res) => {
+    try {
     const { sid } = req.params;
     const updatedService = await ServiceManager.updateService(sid, req.body);
 
@@ -68,10 +81,13 @@ router.put("/:sid", async (req, res) => {
     }
 
     res.status(200).json(updatedService);
-    
+    } catch (error) {
+        return res.status(500).json({ error: "Error al actualizar el servicio" });
+    }
 });
 
 router.delete("/:sid", async (req, res) => {
+    try {   
     const { sid } = req.params;    
     const deletedService = await ServiceManager.deleteService(sid);
 
@@ -80,6 +96,9 @@ router.delete("/:sid", async (req, res) => {
     }
 
     res.status(200).json(deletedService);
+    } catch (error) {
+        return res.status(500).json({ error: "Error al eliminar el servicio" });
+    }
 });
 
 export default router;

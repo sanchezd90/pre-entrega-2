@@ -2,11 +2,11 @@
 
 ## Descripción
 
-API REST de gestión de servicios de jardinería, hecha con Express. Permite listar, buscar, agregar, editar y eliminar servicios.
+API REST de gestión de servicios de jardinería, hecha con Express. Permite listar, buscar, agregar, editar y eliminar servicios. Los datos se guardan en un archivo JSON usando el módulo `fs/promises` de Node.
 
 ## Instalación
 
-Necesitás tener Node instalado.
+Necesitás tener Node 20.11 o superior instalado.
 
 ```bash
 npm install
@@ -37,15 +37,20 @@ src/
 ├── server.js                  # Levanta el servidor
 ├── app.js                     # Configuración de Express y rutas
 ├── config/env.config.js       # Carga de variables de entorno
-├── managers/ServiceManager.js # Lógica de los servicios
+├── data/services.json         # Archivo donde se guardan los servicios
+├── managers/ServiceManager.js # Lógica de los servicios y lectura/escritura del archivo
 └── routes/services.router.js  # Endpoints de /api/services
 ```
 
 ## Recurso `services`
 
-Los servicios se guardan en memoria dentro de `ServiceManager` (se reinician al reiniciar el servidor). Cada servicio tiene:
+`ServiceManager` lee y guarda los servicios de forma asíncrona en `src/data/services.json`, por lo que los datos se conservan aunque se reinicie el servidor.
 
-- `id`: número único (number), generado automáticamente.
+El archivo arranca vacío (`[]`), así que primero tenés que crear un servicio con `POST /api/services`. Si el archivo no existe, se crea automáticamente con una lista vacía en la primera lectura.
+
+Cada servicio tiene:
+
+- `id`: número (number) generado automáticamente con `Date.now()` al crear el servicio.
 - `name`: nombre (string).
 - `description`: descripción (string).
 - `duration`: duración (string).
@@ -64,6 +69,8 @@ Los servicios se guardan en memoria dentro de `ServiceManager` (se reinician al 
 | `PUT`    | `/api/services/:sid` | Actualiza un servicio           |
 | `DELETE` | `/api/services/:sid` | Elimina un servicio             |
 
+Los ejemplos usan el puerto `8080`. Reemplazá el id `1796580000000` por el `id` que te devuelva `POST /api/services`.
+
 ### `GET /api/services`
 
 Acepta filtros opcionales por query:
@@ -80,7 +87,7 @@ curl "http://localhost:8080/api/services?category=Mantenimiento&available=true"
 Devuelve el servicio o `404` si no existe.
 
 ```bash
-curl http://localhost:8080/api/services/2
+curl http://localhost:8080/api/services/1796580000000
 ```
 
 ### `POST /api/services`
@@ -105,15 +112,15 @@ curl -X POST http://localhost:8080/api/services \
 Actualiza solo los campos enviados. Devuelve el servicio actualizado o `404` si no existe.
 
 ```bash
-curl -X PUT http://localhost:8080/api/services/3 \
+curl -X PUT http://localhost:8080/api/services/1796580000000 \
   -H "Content-Type: application/json" \
-  -d '{ "available": true }'
+  -d '{ "available": false }'
 ```
 
 ### `DELETE /api/services/:sid`
 
-Elimina el servicio. Responde `200` si se eliminó o `404` si no existe.
+Elimina el servicio. Responde `200` con `true` si se eliminó o `404` si no existe.
 
 ```bash
-curl -X DELETE http://localhost:8080/api/services/3
+curl -X DELETE http://localhost:8080/api/services/1796580000000
 ```
